@@ -1,0 +1,386 @@
+<title>Diario dello schermo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one calm column on phone; on desktop "today's entry" on the left, progress on the right. */
+:root {
+  --bg: #eef2f1;
+  --surface: #ffffff;
+  --fg: #16231f;
+  --muted: #5b6b66;
+  --line: #d5dedb;
+  --accent: #1f6f5c;
+  --accent-soft: #d6ebe4;
+  --over: #c0843a;
+  --over-soft: #f3e4cf;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101816; --surface: #17221f; --fg: #e4ece9; --muted: #93a49f; --line: #2a3834;
+    --accent: #5fc2a6; --accent-soft: #1d3a32; --over: #e0a75e; --over-soft: #3a2c1a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101816; --surface: #17221f; --fg: #e4ece9; --muted: #93a49f; --line: #2a3834;
+  --accent: #5fc2a6; --accent-soft: #1d3a32; --over: #e0a75e; --over-soft: #3a2c1a; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 24px; }
+header h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); }
+.status { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+.grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; margin: 0; }
+.label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+input[type="date"], input[type="number"], textarea {
+  font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+input[type="number"] { width: 4.5em; font-variant-numeric: tabular-nums; font-size: 1.3rem; font-weight: 600; text-align: center; }
+textarea { width: 100%; box-sizing: border-box; min-height: 60px; resize: vertical; }
+input:focus-visible, textarea:focus-visible, button:focus-visible, .habit:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.unit { color: var(--muted); font-weight: 500; }
+.hint { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; background: var(--bg); }
+.toggle button { border: 0; background: transparent; font: inherit; font-size: 0.88rem; color: var(--muted); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+.habits { display: flex; flex-direction: column; gap: 8px; }
+.habit { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.habit input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; flex: none; }
+.habit:has(input:checked) { background: var(--accent-soft); border-color: transparent; }
+.primary { font: inherit; font-weight: 600; background: var(--accent); color: var(--surface); border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer; }
+.primary:disabled { opacity: 0.6; cursor: default; }
+.target-chip { display: inline-block; font-size: 0.82rem; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.stat { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; background: var(--bg); border-radius: 10px; }
+.stat b { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat span:last-child { font-size: 0.8rem; color: var(--muted); }
+.good { color: var(--accent); }
+.bad { color: var(--over); }
+.chart-box { overflow-x: auto; }
+svg text { fill: var(--muted); font-family: var(--font-body); font-size: 11px; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.bar { cursor: pointer; }
+.plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.plan div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+.plan div[data-now="true"] { border-color: var(--accent); }
+.plan p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .bar rect { transition: height .3s, y .3s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Diario dello schermo</h1>
+    <p>Da 5 h 30 a 3 h al giorno, una sera alla volta.</p>
+    <div class="status" id="status">Caricamento dei tuoi dati…</div>
+  </header>
+
+  <div class="grid">
+    <form class="panel" id="entry" novalidate>
+      <div class="row" style="justify-content: space-between;">
+        <h2 id="entryTitle">Stasera</h2>
+        <input type="date" id="date" aria-label="Giorno">
+      </div>
+
+      <div class="toggle" role="group" aria-label="Tipo di giornata">
+        <button type="button" id="kindWork" aria-pressed="true">Giorno di lavoro</button>
+        <button type="button" id="kindOff" aria-pressed="false">Giorno libero</button>
+      </div>
+
+      <div>
+        <div class="label">Tempo di utilizzo</div>
+        <div class="row" style="margin-top:6px">
+          <input type="number" id="hours" min="0" max="24" inputmode="numeric" aria-label="Ore"><span class="unit">h</span>
+          <input type="number" id="mins" min="0" max="59" inputmode="numeric" aria-label="Minuti"><span class="unit">min</span>
+        </div>
+        <p class="hint" style="margin-top:6px">Lo trovi in Impostazioni → Benessere digitale (Android) o Tempo di utilizzo (iPhone).</p>
+        <div style="margin-top:8px">Obiettivo di oggi: <span class="target-chip" id="todayTarget">–</span></div>
+      </div>
+
+      <div>
+        <div class="label">Cosa ha funzionato oggi</div>
+        <div class="habits" id="habits" style="margin-top:8px"></div>
+      </div>
+
+      <div>
+        <label class="label" for="note">Nota (facoltativa)</label>
+        <textarea id="note" style="margin-top:6px" placeholder="Quando è stato più difficile? Cosa ti ha aiutato?"></textarea>
+      </div>
+
+      <button class="primary" id="save" type="submit">Salva la giornata</button>
+    </form>
+
+    <div style="display:flex; flex-direction:column; gap:20px; min-width:0">
+      <section class="panel">
+        <h2>Come sta andando</h2>
+        <div class="stats">
+          <div class="stat"><span class="label">Media 7 giorni</span><b id="avg7">–</b><span id="avg7Sub">nessun dato ancora</span></div>
+          <div class="stat"><span class="label">Tempo recuperato</span><b id="saved">–</b><span>a settimana, rispetto a 5 h 30</span></div>
+          <div class="stat"><span class="label">Serie</span><b id="streak">–</b><span>giorni di fila sotto l'obiettivo</span></div>
+          <div class="stat"><span class="label">Abitudini</span><b id="habitPct">–</b><span>rispettate negli ultimi 7 giorni</span></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="row" style="justify-content: space-between;">
+          <h2>Ultimi 14 giorni</h2>
+          <div class="legend">
+            <span><i style="background:var(--accent)"></i>Sotto l'obiettivo</span>
+            <span><i style="background:var(--over)"></i>Sopra</span>
+            <span><i style="background:transparent;border-top:2px dashed var(--fg);height:0;border-radius:0"></i>Obiettivo</span>
+          </div>
+        </div>
+        <div class="chart-box"><svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Ore di utilizzo negli ultimi 14 giorni"></svg></div>
+        <p class="hint">Tocca una barra per modificare quel giorno.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Il piano</h2>
+        <div class="plan" id="plan">
+          <div data-phase="1"><b>Settimane 1–2</b><p>Da 5 h 30 a 4 h. Libro all'andata, podcast al ritorno, telefono nello zaino la mattina.</p></div>
+          <div data-phase="2"><b>Settimane 3–4</b><p>Da 4 h a 3 h. Giorni liberi con almeno un'attività fuori casa.</p></div>
+          <div data-phase="3"><b>Dopo</b><p>Mantieni circa 3 h. Le abitudini ormai vanno da sole.</p></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const BASE = 330; // 5 h 30 in minutes
+  const HABITS = {
+    work: [
+      ["libroAndata", "Libro in metro all'andata"],
+      ["podcastRitorno", "Podcast in metro al ritorno"],
+      ["zainoMattina", "Telefono nello zaino per tutta la mattina"]
+    ],
+    off: [
+      ["fuori", "Almeno un'attività fuori casa"],
+      ["mattina", "Prima ora del mattino senza telefono"],
+      ["libro", "Ho letto il libro"]
+    ]
+  };
+  const LS_KEY = "diario-schermo-v1";
+  const $ = (id) => document.getElementById(id);
+
+  let entries = {};          // "YYYY-MM-DD" -> {minutes, kind, habits, note}
+  let saveFn = null;         // async (date, data)
+  let dirty = false;
+  let kind = "work";
+  let currentHabits = {};
+
+  // ---------- dates ----------
+  const pad = (n) => String(n).padStart(2, "0");
+  const keyOf = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const parse = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+  const addDays = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return keyOf(d); };
+  const diffDays = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
+  const todayKey = () => keyOf(new Date());
+  const fmt = (m) => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h + " h " + pad(r); };
+
+  function startKey() {
+    const ks = Object.keys(entries).sort();
+    return ks.length ? ks[0] : todayKey();
+  }
+  function targetFor(k) {
+    let d = diffDays(startKey(), k);
+    if (d < 0) d = 0;
+    let t;
+    if (d <= 14) t = BASE - 90 * d / 14;
+    else if (d <= 30) t = 240 - 60 * (d - 14) / 16;
+    else t = 180;
+    return Math.round(t / 5) * 5;
+  }
+
+  // ---------- form ----------
+  function renderHabits() {
+    const box = $("habits");
+    box.textContent = "";
+    HABITS[kind].forEach(([id, label]) => {
+      const lab = document.createElement("label");
+      lab.className = "habit";
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.id = "h-" + id; cb.checked = !!currentHabits[id];
+      cb.addEventListener("change", () => { currentHabits[id] = cb.checked; markDirty(); });
+      const span = document.createElement("span");
+      span.textContent = label;
+      lab.append(cb, span);
+      box.append(lab);
+    });
+  }
+  function setKind(k) {
+    kind = k;
+    $("kindWork").setAttribute("aria-pressed", String(k === "work"));
+    $("kindOff").setAttribute("aria-pressed", String(k === "off"));
+    renderHabits();
+  }
+  function loadForm(k) {
+    const e = entries[k];
+    $("date").value = k;
+    $("entryTitle").textContent = k === todayKey() ? "Stasera" : parse(k).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+    if (e) {
+      $("hours").value = Math.floor(e.minutes / 60);
+      $("mins").value = e.minutes % 60;
+      currentHabits = Object.assign({}, e.habits || {});
+      $("note").value = e.note || "";
+      setKind(e.kind === "off" ? "off" : "work");
+    } else {
+      $("hours").value = ""; $("mins").value = "";
+      currentHabits = {}; $("note").value = "";
+      const wd = parse(k).getDay();
+      setKind(wd === 0 || wd === 6 ? "off" : "work");
+    }
+    $("todayTarget").textContent = fmt(targetFor(k));
+    dirty = false;
+    $("save").textContent = e ? "Aggiorna la giornata" : "Salva la giornata";
+  }
+  function markDirty() { dirty = true; $("save").textContent = entries[$("date").value] ? "Aggiorna la giornata" : "Salva la giornata"; }
+
+  // ---------- progress ----------
+  function renderProgress() {
+    const today = todayKey();
+    const last7 = [];
+    for (let i = 0; i < 7; i++) { const k = addDays(today, -i); if (entries[k]) last7.push(entries[k]); }
+    if (last7.length) {
+      const avg = last7.reduce((s, e) => s + e.minutes, 0) / last7.length;
+      $("avg7").textContent = fmt(avg);
+      $("avg7").className = avg <= targetFor(today) ? "good" : "";
+      $("avg7Sub").textContent = "su " + last7.length + (last7.length === 1 ? " giorno registrato" : " giorni registrati");
+      const savedWeek = Math.max(0, (BASE - avg) * 7);
+      $("saved").textContent = fmt(savedWeek);
+      let done = 0, total = 0;
+      last7.forEach((e) => { const list = HABITS[e.kind === "off" ? "off" : "work"]; total += list.length; list.forEach(([id]) => { if (e.habits && e.habits[id]) done++; }); });
+      $("habitPct").textContent = total ? Math.round(done / total * 100) + "%" : "–";
+    } else {
+      $("avg7").textContent = "–"; $("avg7").className = "";
+      $("avg7Sub").textContent = "nessun dato ancora";
+      $("saved").textContent = "–"; $("habitPct").textContent = "–";
+    }
+    let streak = 0, k = entries[today] ? today : addDays(today, -1);
+    while (entries[k] && entries[k].minutes <= targetFor(k)) { streak++; k = addDays(k, -1); }
+    $("streak").textContent = String(streak);
+
+    const d = diffDays(startKey(), today);
+    const phase = d < 14 ? "1" : d < 30 ? "2" : "3";
+    document.querySelectorAll("#plan div").forEach((el) => el.dataset.now = String(el.dataset.phase === phase));
+    renderChart();
+  }
+
+  function renderChart() {
+    const svg = $("chart");
+    const NS = "http://www.w3.org/2000/svg";
+    svg.textContent = "";
+    const W = 560, H = 220, L = 34, R = 8, T = 10, B = 34;
+    const today = todayKey();
+    const days = [];
+    for (let i = 13; i >= 0; i--) days.push(addDays(today, -i));
+    let maxM = 360;
+    days.forEach((k) => { if (entries[k]) maxM = Math.max(maxM, entries[k].minutes); });
+    maxM = Math.ceil(maxM / 120) * 120;
+    const y = (m) => T + (H - T - B) * (1 - m / maxM);
+    const slot = (W - L - R) / days.length;
+    const mk = (tag, attrs, parent) => { const el = document.createElementNS(NS, tag); for (const a in attrs) el.setAttribute(a, attrs[a]); (parent || svg).appendChild(el); return el; };
+
+    for (let m = 0; m <= maxM; m += 120) {
+      mk("line", { x1: L, x2: W - R, y1: y(m), y2: y(m), stroke: "var(--line)", "stroke-width": 1 });
+      const t = mk("text", { x: L - 6, y: y(m) + 4, "text-anchor": "end" }); t.textContent = (m / 60) + "h";
+    }
+    days.forEach((k, i) => {
+      const x = L + i * slot;
+      const e = entries[k];
+      const g = mk("g", { class: "bar", tabindex: "0", role: "button" });
+      g.setAttribute("aria-label", parse(k).toLocaleDateString("it-IT", { day: "numeric", month: "long" }) + (e ? ": " + fmt(e.minutes) : ": nessun dato"));
+      mk("rect", { x: x, y: T, width: slot, height: H - T - B, fill: "transparent" }, g);
+      if (e) {
+        const over = e.minutes > targetFor(k);
+        mk("rect", { x: x + slot * 0.18, y: y(e.minutes), width: slot * 0.64, height: Math.max(1, y(0) - y(e.minutes)), rx: 3, fill: over ? "var(--over)" : "var(--accent)" }, g);
+      } else {
+        mk("rect", { x: x + slot * 0.18, y: y(0) - 2, width: slot * 0.64, height: 2, rx: 1, fill: "var(--line)" }, g);
+      }
+      const dn = mk("text", { x: x + slot / 2, y: H - B + 14, "text-anchor": "middle" }, g);
+      dn.textContent = String(parse(k).getDate());
+      const wd = mk("text", { x: x + slot / 2, y: H - B + 27, "text-anchor": "middle" }, g);
+      wd.textContent = parse(k).toLocaleDateString("it-IT", { weekday: "short" }).slice(0, 2);
+      if (k === today) { dn.setAttribute("style", "fill: var(--fg); font-weight: 600"); }
+      const open = () => { loadForm(k); $("hours").focus(); };
+      g.addEventListener("click", open);
+      g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
+    });
+    const pts = days.map((k, i) => (L + i * slot + slot / 2) + "," + y(targetFor(k))).join(" ");
+    mk("polyline", { points: pts, fill: "none", stroke: "var(--fg)", "stroke-width": 1.5, "stroke-dasharray": "4 4", opacity: 0.7 });
+  }
+
+  // ---------- events ----------
+  $("kindWork").addEventListener("click", () => { setKind("work"); markDirty(); });
+  $("kindOff").addEventListener("click", () => { setKind("off"); markDirty(); });
+  ["hours", "mins", "note"].forEach((id) => $(id).addEventListener("input", markDirty));
+  $("date").addEventListener("change", () => { if ($("date").value) loadForm($("date").value); });
+  $("entry").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const k = $("date").value;
+    const h = parseInt($("hours").value, 10) || 0, m = parseInt($("mins").value, 10) || 0;
+    if ($("hours").value === "" && $("mins").value === "") { setStatus("Inserisci le ore e i minuti di utilizzo prima di salvare."); $("hours").focus(); return; }
+    if (h < 0 || h > 24 || m < 0 || m > 59) { setStatus("Controlla i numeri: ore da 0 a 24, minuti da 0 a 59."); return; }
+    const data = { minutes: Math.min(1440, h * 60 + m), kind: kind, habits: Object.assign({}, currentHabits), note: $("note").value.trim().slice(0, 1000), updatedAt: new Date().toISOString() };
+    const btn = $("save");
+    btn.disabled = true; btn.textContent = "Salvataggio…";
+    try {
+      await saveFn(k, data);
+      entries[k] = data; dirty = false;
+      btn.textContent = "Salvato";
+      renderProgress();
+      setTimeout(() => { if (!dirty) btn.textContent = "Aggiorna la giornata"; }, 1600);
+    } catch (e) {
+      btn.textContent = "Salva la giornata";
+      setStatus(e && e.code === "quota_exceeded" ? "Spazio esaurito: non è stato possibile salvare." : "Non sono riuscito a salvare. Riprova tra poco.");
+    } finally { btn.disabled = false; }
+  });
+
+  function setStatus(t) { $("status").textContent = t; }
+
+  // ---------- storage ----------
+  function useLocal(msg) {
+    try { entries = JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {}; } catch (e) { entries = {}; }
+    saveFn = async (k, data) => {
+      entries[k] = data;
+      try { localStorage.setItem(LS_KEY, JSON.stringify(entries)); } catch (e) { throw e; }
+    };
+    setStatus(msg);
+    loadForm(todayKey()); renderProgress();
+  }
+
+  async function init() {
+    loadForm(todayKey()); renderProgress();
+    const c = window.claude;
+    if (!c || !c.use) { useLocal("I dati restano solo in questo browser."); return; }
+    const [db, user] = await Promise.all([c.use("db"), c.use("user")]);
+    const uid = user ? await user.id() : null;
+    if (!db || !uid) { useLocal("Accedi a claude.ai per salvare i dati nel tuo account. Per ora restano solo in questo browser."); return; }
+    const col = db.collection("data/users/" + uid);
+    saveFn = async (k, data) => { await col.doc(k).set(data); };
+    let first = true;
+    const timer = setTimeout(() => setStatus("Non riesco ancora a raggiungere i tuoi dati. Controlla la connessione."), 10000);
+    col.onSnapshot((snap) => {
+      const next = {};
+      snap.docs.forEach((d) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d.id)) { const v = d.data(); if (v && typeof v.minutes === "number") next[d.id] = v; } });
+      entries = next;
+      if (!snap.metadata.fromCache) { clearTimeout(timer); setStatus("Dati salvati nel tuo account, privati."); }
+      if (first || !dirty) loadForm($("date").value || todayKey());
+      first = false;
+      renderProgress();
+    }, (err) => {
+      clearTimeout(timer);
+      setStatus("I dati non sono disponibili in questo momento (" + err.code + ").");
+    });
+  }
+  init();
+})();
+</script>
