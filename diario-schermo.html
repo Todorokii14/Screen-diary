@@ -1,7 +1,15 @@
 <!DOCTYPE html>
 <html lang="it">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5efe4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icone/icona-192.png">
+<link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Diario">
 <title>Diario dello schermo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -249,10 +257,36 @@ button { font: inherit; color: inherit; }
 .sprig { width: 64px; height: 22px; display: block; margin: 0 auto; }
 footer { text-align: center; color: var(--ink-soft); font-size: 0.8rem; display: flex; flex-direction: column; gap: 10px; align-items: center; }
 footer p { margin: 0; max-width: 60ch; }
+
+/* ---------- app mode on phones: one screen per tab, tab bar at the bottom ---------- */
+.tabbar { display: none; }
+@media (max-width: 720px) {
+  .page { padding-top: max(20px, env(safe-area-inset-top, 0px)); padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); gap: 32px; }
+  .spread, .book { display: contents; }
+  body[data-tab] [data-tab] { display: none; }
+  body[data-tab="oggi"] [data-tab="oggi"], body[data-tab="bilancio"] [data-tab="bilancio"],
+  body[data-tab="grafico"] [data-tab="grafico"], body[data-tab="piano"] [data-tab="piano"] { display: revert; }
+  body[data-tab="oggi"] .masthead[data-tab] { display: grid; }
+  body[data-tab="oggi"] .thread[data-tab] { display: grid; }
+  body[data-tab="oggi"] .ritual[data-tab], body[data-tab="oggi"] footer[data-tab] { display: flex; }
+  .title { font-size: clamp(2.4rem, 12vw, 3.4rem); }
+  .tabbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: rgba(251, 248, 242, .94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--sand-deep); padding: 6px max(8px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-right, 0px)); }
+  .tab { border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 4px;
+    font-family: var(--sans); font-size: 0.7rem; letter-spacing: 0.04em; color: var(--ink-soft); -webkit-tap-highlight-color: transparent; }
+  .tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .tab[aria-current="page"] { color: var(--terracotta); font-weight: 600; }
+  .tab[aria-current="page"] svg { stroke-width: 2; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
+  body[data-tab] [data-tab] { animation: tab-in .28s ease-out both; }
+}
+@keyframes tab-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 </style>
 
 <div class="page">
-  <header class="masthead">
+  <header class="masthead" data-tab="oggi">
     <div class="mast-top">
       <span class="eyebrow">Diario dello schermo</span>
       <span class="eyebrow"><span id="issue">Giorno n. –</span></span>
@@ -277,7 +311,7 @@ footer p { margin: 0; max-width: 60ch; }
     </div>
   </header>
 
-  <section class="thread" aria-labelledby="chainLabel">
+  <section class="thread" aria-labelledby="chainLabel" data-tab="oggi">
     <div class="thread-count">
       <b id="chainNum" class="num">0</b>
       <div><span class="eyebrow" id="chainLabel">Giorni di fila nel diario</span><span class="thread-best" id="chainBest">Record: 0</span></div>
@@ -290,7 +324,7 @@ footer p { margin: 0; max-width: 60ch; }
   </section>
 
   <div class="spread">
-    <form class="ritual" id="entry" novalidate>
+    <form class="ritual" id="entry" novalidate data-tab="oggi">
       <div class="col-head"><h2>La tua giornata</h2></div>
 
       <section class="step" aria-labelledby="s1">
@@ -370,7 +404,7 @@ footer p { margin: 0; max-width: 60ch; }
     </form>
 
     <aside class="book" aria-label="Quaderno dei progressi">
-      <section>
+      <section data-tab="bilancio">
         <div class="col-head"><h2>Il bilancio</h2><span class="eyebrow">ultimi 7 giorni</span></div>
         <div class="figures">
           <div class="fig"><span class="eyebrow">Recuperato oggi</span><b id="savedToday" class="num">–</b><small id="savedTodaySub">registra oggi per vederlo</small></div>
@@ -381,7 +415,7 @@ footer p { margin: 0; max-width: 60ch; }
         </div>
       </section>
 
-      <section>
+      <section data-tab="grafico">
         <div class="col-head"><h2>Quattordici giorni</h2></div>
         <div class="chart-wrap"><svg id="chart" role="group" aria-label="Utilizzo, umore ed energia degli ultimi 14 giorni"></svg></div>
         <div class="legend">
@@ -392,7 +426,7 @@ footer p { margin: 0; max-width: 60ch; }
         <p class="chart-note">Tocca un giorno per riaprirlo e modificarlo.</p>
       </section>
 
-      <section>
+      <section data-tab="piano">
         <div class="col-head"><h2>Il piano</h2></div>
         <div class="plan" id="plan">
           <div class="phase" data-phase="1"><b>Settimane 1–2</b><p>Da 5 h 30 a 4 h. Libro all'andata, podcast al ritorno, telefono nello zaino la mattina.</p></div>
@@ -403,7 +437,7 @@ footer p { margin: 0; max-width: 60ch; }
     </aside>
   </div>
 
-  <footer>
+  <footer data-tab="oggi">
     <svg class="sprig" viewBox="0 0 64 22" aria-hidden="true">
       <path d="M4 11 H60" stroke="var(--sand-deep)" stroke-width="1"/>
       <path d="M32 11 q-7 -9 -14 -6 q5 7 14 6z M32 11 q7 -9 14 -6 q-5 7 -14 6z M32 11 q-5 8 -11 7 q4 -6 11 -7z M32 11 q5 8 11 7 q-4 -6 -11 -7z" fill="var(--sage)"/>
@@ -412,6 +446,17 @@ footer p { margin: 0; max-width: 60ch; }
     <p id="status">Caricamento dei tuoi dati…</p>
   </footer>
 </div>
+
+<nav class="tabbar" aria-label="Sezioni del diario">
+  <button type="button" class="tab" data-go="oggi" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>Oggi</button>
+  <button type="button" class="tab" data-go="bilancio">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 7.5V12l3 2"/></svg>Bilancio</button>
+  <button type="button" class="tab" data-go="grafico">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16"/><path d="M7 16.5v-5M12 16.5v-9M17 16.5v-6.5"/></svg>Grafico</button>
+  <button type="button" class="tab" data-go="piano">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><circle cx="5.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="12" r="2"/></svg>Piano</button>
+</nav>
 
 <script>
 (function () {
@@ -684,7 +729,7 @@ footer p { margin: 0; max-width: 60ch; }
   let chartAnimated = false;
   function renderChart() {
     const svg = $("chart"); svg.textContent = "";
-    const W = 600, L = 34, R = 6, T = 14, PH = 168, H = T + PH + 104;
+    const W = 600, L = 50, R = 6, T = 14, PH = 168, H = T + PH + 104;
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     const today = todayKey(), sel = $("date").value, days = [];
     for (let i = 13; i >= 0; i--) days.push(addDays(today, -i));
@@ -721,13 +766,14 @@ footer p { margin: 0; max-width: 60ch; }
       const eh = 22, ew = 5;
       el("rect", { x: cx - ew / 2, y: rowEn - eh / 2, width: ew, height: eh, rx: 2.5, fill: "var(--sand)" }, g);
       if (e && e.energy) { const hh = eh * e.energy / 5; el("rect", { x: cx - ew / 2, y: rowEn + eh / 2 - hh, width: ew, height: hh, rx: 2.5, fill: e.energy >= 4 ? "var(--sage-deep)" : "var(--sage)" }, g); }
-      const open = () => { loadForm(k); const top = $("entry").getBoundingClientRect().top + window.scrollY - 12; window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" }); };
+      const open = () => { loadForm(k); showTab("oggi", true); const top = $("entry").getBoundingClientRect().top + window.scrollY - 12; window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" }); };
       g.addEventListener("click", open);
       g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
     });
     const pts = days.map((k, i) => (L + i * slot + slot / 2).toFixed(1) + "," + y(targetFor(k)).toFixed(1)).join(" ");
     el("polyline", { points: pts, fill: "none", stroke: "var(--terracotta)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
     chartAnimated = true;
+    const wrap = svg.parentNode; wrap.scrollLeft = wrap.scrollWidth;
   }
 
   // ---------- events ----------
@@ -862,6 +908,25 @@ footer p { margin: 0; max-width: 60ch; }
       setStatus("I dati non sono disponibili in questo momento (" + err.code + ").");
     });
   }
+  // ---------- tabs (phones only; on wider screens everything stays on one page) ----------
+  const TABS = ["oggi", "bilancio", "grafico", "piano"];
+  function showTab(t, keepScroll) {
+    if (!TABS.includes(t)) t = "oggi";
+    document.body.dataset.tab = t;
+    document.querySelectorAll(".tab").forEach((b) => { if (b.dataset.go === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
+  document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
+    showTab(b.dataset.go);
+    if (b.dataset.go === "grafico") { const w = document.querySelector(".chart-wrap"); w.scrollLeft = w.scrollWidth; }
+  }));
+  showTab("oggi", true);
+
+  // ---------- offline + install as an app ----------
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost") && !window.claude) {
+    window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  }
+
   init();
 })();
 </script>
