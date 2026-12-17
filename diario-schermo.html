@@ -258,6 +258,54 @@ button { font: inherit; color: inherit; }
 footer { text-align: center; color: var(--ink-soft); font-size: 0.8rem; display: flex; flex-direction: column; gap: 10px; align-items: center; }
 footer p { margin: 0; max-width: 60ch; }
 
+/* ---------- widget "Oggi sullo schermo" ----------
+   A card that reads at a glance: the ring is today's budget (the target), the headline turns the minutes
+   into something to feel, the bars show the week, the last line projects the habit over a year. */
+.widget-wrap { display: block; }
+.widget { --ochre: #c08a3e; background: var(--paper); border: 1px solid var(--sand); border-radius: 28px;
+  padding: clamp(20px, 4vw, 32px); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px clamp(22px, 4vw, 44px);
+  box-shadow: 0 1px 0 var(--sand), 0 18px 40px -28px rgba(42, 38, 35, .35); position: relative; overflow: hidden; }
+.widget::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--w-accent, var(--sand-deep)); transition: background .4s; }
+.w-top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.w-chip { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; padding: 5px 11px 5px 9px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 7px; background: var(--sand); color: var(--charcoal); }
+.w-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--w-accent, var(--sand-deep)); }
+.w-ring { width: clamp(150px, 34vw, 196px); height: auto; display: block; overflow: visible; }
+.w-ring .track { fill: none; stroke: var(--sand); }
+.w-ring .arc { fill: none; stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1), stroke .4s; }
+.w-ring .val { font-family: var(--serif); font-size: 30px; fill: var(--charcoal); }
+.w-ring .of { font-family: var(--sans); font-size: 10.5px; fill: var(--ink-soft); letter-spacing: .04em; }
+.w-ring .pct { font-family: var(--sans); font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+.w-main { display: flex; flex-direction: column; justify-content: center; gap: 12px; min-width: 0; }
+.w-head { font-family: var(--serif); font-weight: 400; font-size: clamp(1.45rem, 4.4vw, 1.95rem); line-height: 1.12; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.w-head b { font-weight: 400; color: var(--w-accent, var(--charcoal)); }
+.w-sub { margin: 0; color: var(--ink-soft); font-size: 0.9rem; line-height: 1.45; }
+.w-sub .it { color: var(--charcoal); font-size: 1.05em; }
+.w-swaps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.w-swaps li { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px 6px 8px; border-radius: 12px;
+  background: var(--sage-soft); color: var(--sage-deep); font-size: 0.82rem; }
+.w-swaps li b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.w-swaps svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.w-swaps.over li { background: var(--terra-soft); color: var(--terracotta); }
+.w-foot { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 18px 32px; align-items: end;
+  padding-top: 18px; border-top: 1px dashed var(--sand-deep); }
+.w-week { width: 100%; height: auto; display: block; }
+.w-week text { font-family: var(--sans); font-size: 9.5px; fill: var(--ink-soft); }
+.w-trend { display: flex; flex-direction: column; gap: 6px; }
+.w-trend p { margin: 0; font-size: 0.86rem; line-height: 1.45; color: var(--ink-soft); }
+.w-trend p b { color: var(--charcoal); font-weight: 600; }
+.w-trend .up { color: var(--terracotta); } .w-trend .down { color: var(--sage-deep); }
+.w-year { font-family: var(--italic); font-style: italic; font-size: 1.02rem !important; color: var(--charcoal) !important; }
+.w-live { font-size: 0.7rem; color: var(--ink-soft); font-style: italic; }
+@media (max-width: 560px) {
+  .widget { grid-template-columns: minmax(0, 1fr); justify-items: stretch; border-radius: 24px; }
+  .w-ring { margin: 0 auto; width: 176px; }
+  .w-main { text-align: center; align-items: center; }
+  .w-swaps { justify-content: center; }
+  .w-foot { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .w-ring .arc { transition: none; } }
+
 /* ---------- app mode on phones: one screen per tab, tab bar at the bottom ---------- */
 .tabbar { display: none; }
 @media (max-width: 720px) {
@@ -320,6 +368,36 @@ footer p { margin: 0; max-width: 60ch; }
     <div class="thread-next">
       <p class="thread-msg" id="chainMsg" aria-live="polite"></p>
       <div class="milestone" aria-hidden="true"><i id="chainBar"></i></div>
+    </div>
+  </section>
+
+  <section class="widget-wrap" aria-labelledby="wTitle" data-tab="oggi">
+    <div class="widget" id="widget">
+      <div class="w-top">
+        <span class="eyebrow" id="wTitle">Schermo oggi</span>
+        <span class="w-chip" id="wChip">Da registrare</span>
+      </div>
+      <svg class="w-ring" id="wRing" viewBox="0 0 200 200" role="img" aria-label="Tempo di schermo di oggi rispetto all'obiettivo">
+        <circle class="track" cx="100" cy="100" r="78" stroke-width="16"/>
+        <circle class="arc" id="wArc" cx="100" cy="100" r="78" stroke-width="16" transform="rotate(-90 100 100)"/>
+        <circle class="track" cx="100" cy="100" r="95" stroke-width="0" id="wOverTrack"/>
+        <circle class="arc" id="wOver" cx="100" cy="100" r="95" stroke-width="5" transform="rotate(-90 100 100)" stroke="var(--terracotta)"/>
+        <text class="val num" id="wVal" x="100" y="104" text-anchor="middle">–</text>
+        <text class="of" id="wOf" x="100" y="124" text-anchor="middle">obiettivo –</text>
+        <text class="pct" id="wPct" x="100" y="72" text-anchor="middle"></text>
+      </svg>
+      <div class="w-main">
+        <p class="w-head" id="wHead" aria-live="polite">–</p>
+        <p class="w-sub" id="wSub"></p>
+        <ul class="w-swaps" id="wSwaps"></ul>
+      </div>
+      <div class="w-foot">
+        <svg class="w-week" id="wWeek" viewBox="0 0 280 92" role="img" aria-label="Gli ultimi 7 giorni"></svg>
+        <div class="w-trend">
+          <p id="wTrend"></p>
+          <p class="w-year" id="wYear"></p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -544,6 +622,7 @@ footer p { margin: 0; max-width: 60ch; }
 
   // ---------- state ----------
   let kind = "work", currentHabits = {}, dirty = false;
+  let widgetReady = false; // the widget renders once the form exists
   const mood = { happy: null, energy: null };
 
   // build faces
@@ -623,7 +702,7 @@ footer p { margin: 0; max-width: 60ch; }
     const fill = $("rulerFill"), knob = $("rulerKnob"), v = $("verdict");
     if (m == null) {
       fill.style.transform = "scaleX(0)"; knob.style.transform = "translateX(0px)"; knob.setAttribute("opacity", "0");
-      v.textContent = "Scrivi le ore e i minuti: il righello ti mostra dove sei."; return;
+      v.textContent = "Scrivi le ore e i minuti: il righello ti mostra dove sei."; if (widgetReady) renderWidget(); return;
     }
     const over = m > target;
     fill.style.transform = "scaleX(" + ((RX(m) - 10) / 320).toFixed(4) + ")";
@@ -631,6 +710,7 @@ footer p { margin: 0; max-width: 60ch; }
     knob.setAttribute("opacity", "1");
     knob.style.transform = "translateX(" + (RX(m) - 10).toFixed(1) + "px)";
     knob.setAttribute("fill", over ? "var(--terracotta)" : "var(--sage-deep)");
+    if (widgetReady) renderWidget();
     v.textContent = "";
     const diff = Math.abs(m - target);
     const strong = document.createElement("b");
@@ -871,9 +951,119 @@ footer p { margin: 0; max-width: 60ch; }
     svg.setAttribute("aria-label", n + " giorni di fila. " + (loggedToday ? "Oggi registrato." : "Oggi ancora da registrare."));
   }
 
+  // ---------- widget "Oggi sullo schermo" ----------
+  // Today's minutes come from the form while you type (preview), otherwise from the saved entry.
+  const ICONS = {
+    book: "M4 5.5c2.5-1 5-1 8 .8 3-1.8 5.5-1.8 8-.8v13c-2.5-1-5-1-8 .8-3-1.8-5.5-1.8-8-.8zM12 6.3v13.5",
+    walk: "M13 4.5a1.6 1.6 0 1 0 0 .1M10 21l2-6 3 3v4M9 11l3-3 3 2 3 1M12 8l-1 5",
+    moon: "M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z",
+    film: "M4.5 6h15v12h-15zM8 6v12M16 6v12M4.5 10h3.5M4.5 14h3.5M16 10h3.5M16 14h3.5",
+    phone: "M8 3.5h8a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1zM11 17.5h2"
+  };
+  function widgetMinutes() {
+    const today = todayKey(), saved = entries[today] ? entries[today].minutes : null;
+    if ($("date").value === today) { const m = currentMinutes(); if (m != null) return { m, live: m !== saved }; }
+    return { m: saved, live: false };
+  }
+  function avgOf(from, n) {
+    let s = 0, c = 0;
+    for (let i = 0; i < n; i++) { const e = entries[addDays(from, -i)]; if (e) { s += e.minutes; c++; } }
+    return c ? { avg: s / c, c } : null;
+  }
+  function swap(icon, strong, rest) {
+    const li = document.createElement("li");
+    const s = el("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, li); el("path", { d: ICONS[icon] }, s);
+    const b = document.createElement("b"); b.textContent = strong; li.append(b, " " + rest); return li;
+  }
+  function renderWidget() {
+    const today = todayKey(), target = targetFor(today), { m, live } = widgetMinutes();
+    const w = $("widget"), chip = $("wChip"), head = $("wHead"), sub = $("wSub"), swaps = $("wSwaps");
+    const b = (t) => { const s = document.createElement("b"); s.textContent = t; return s; };
+    head.textContent = ""; sub.textContent = ""; swaps.textContent = ""; swaps.className = "w-swaps";
+
+    // ring: the full circle is today's target
+    const C1 = 2 * Math.PI * 78, C2 = 2 * Math.PI * 95, arc = $("wArc"), over = $("wOver");
+    arc.setAttribute("stroke-dasharray", C1.toFixed(1)); over.setAttribute("stroke-dasharray", C2.toFixed(1));
+    let accent = "var(--sand-deep)";
+    if (m == null) {
+      arc.setAttribute("stroke-dashoffset", C1.toFixed(1)); over.setAttribute("stroke-dashoffset", C2.toFixed(1));
+      $("wVal").textContent = "?"; $("wPct").textContent = "";
+      chip.textContent = "Da registrare";
+      head.append("Com'è andata oggi?");
+      sub.append("Scrivi il tempo di schermo qui sotto: il cerchio è il tuo obiettivo di ", b(fmt(target)), ". Più resta vuoto, meglio è.");
+    } else {
+      const ratio = m / target, overM = m - target, saved = BASE - m;
+      accent = ratio > 1 ? "var(--terracotta)" : ratio > 0.85 ? "var(--ochre)" : "var(--sage-deep)";
+      arc.setAttribute("stroke", ratio > 1 ? "var(--terracotta)" : ratio > 0.85 ? "var(--ochre)" : "var(--sage)");
+      arc.setAttribute("stroke-dashoffset", (C1 * (1 - Math.min(ratio, 1))).toFixed(1));
+      over.setAttribute("stroke-dashoffset", (C2 * (1 - Math.min(Math.max(overM, 0) / target, 1))).toFixed(1));
+      $("wVal").textContent = fmt(m);
+      const pct = $("wPct"); pct.textContent = Math.round(ratio * 100) + "% DEL BUDGET"; pct.setAttribute("fill", accent);
+      chip.textContent = ratio > 1 ? "Sopra l'obiettivo" : ratio > 0.85 ? "Al limite" : "Sotto l'obiettivo";
+      if (ratio <= 1) {
+        head.append("Hai ripreso ", b(short(Math.max(saved, 0))), " della tua giornata.");
+        sub.append(overM === 0 ? "Esattamente sull'obiettivo. " : "Ancora " + short(-overM) + " sotto l'obiettivo di oggi. ");
+        const s2 = document.createElement("span"); s2.className = "it"; s2.textContent = ratio > 0.85 ? "Per stasera: telefono in un'altra stanza." : "Così si fa: domani rifallo uguale.";
+        sub.append(s2);
+        if (saved >= 10) {
+          swaps.append(
+            swap("book", Math.round(saved / 2) + " pagine", "di libro"),
+            swap("walk", (saved / 12).toFixed(1).replace(".", ",") + " km", "a piedi"),
+            swap(saved >= 90 ? "film" : "moon", saved >= 90 ? (saved / 110).toFixed(1).replace(".", ",").replace(",0", "") + " film" : short(saved), saved >= 90 ? "interi" : "di sonno in più"));
+        }
+      } else {
+        head.append(b(short(overM)), " oltre l'obiettivo.");
+        if (saved > 0) sub.append("Ma sono comunque " + short(saved) + " in meno delle 5 h 30 di partenza. ");
+        else sub.append("Oggi più delle 5 h 30 di partenza: capita. ");
+        const s2 = document.createElement("span"); s2.className = "it"; s2.textContent = "Domani una sola mossa: " + (kind === "off" ? "un'ora fuori casa, senza telefono." : "libro in metro all'andata.");
+        sub.append(s2);
+        swaps.className = "w-swaps over";
+        swaps.append(swap("book", Math.round(overM / 2) + " pagine", "che potevi leggere"), swap("phone", Math.round(overM / 4) + " sblocchi", "in meno, a 4 min l'uno"));
+      }
+    }
+    $("wOf").textContent = "obiettivo " + fmt(target);
+    w.style.setProperty("--w-accent", accent);
+    chip.style.background = m == null ? "var(--sand)" : accent === "var(--sage-deep)" ? "var(--sage-soft)" : accent === "var(--terracotta)" ? "var(--terra-soft)" : "#f3e3c6";
+    if (live) { const l = document.createElement("span"); l.className = "w-live"; l.textContent = " · anteprima, non ancora salvato"; chip.append(l); }
+    $("wRing").setAttribute("aria-label", m == null ? "Oggi non ancora registrato. Obiettivo " + fmt(target) : "Oggi " + fmt(m) + " su un obiettivo di " + fmt(target));
+
+    // the week: 7 bars, today's target as a dashed line
+    const svg = $("wWeek"); svg.textContent = "";
+    const days = []; for (let i = 6; i >= 0; i--) days.push(addDays(today, -i));
+    const val = (k) => (k === today && m != null ? m : entries[k] ? entries[k].minutes : null);
+    const top = Math.max(BASE, ...days.map((k) => val(k) || 0)), H = 62, Y0 = 70, Yv = (v) => Y0 - v / top * H;
+    const bw = 22, gap = (232 - 7 * bw) / 6;
+    days.forEach((k, i) => {
+      const v = val(k), x = i * (bw + gap), isT = k === today, tk = targetFor(k);
+      if (v == null) el("rect", { x: x + 0.5, y: Y0 - 10, width: bw - 1, height: 10, rx: 4, fill: "none", stroke: "var(--sand-deep)", "stroke-dasharray": "2 2" }, svg);
+      else el("rect", { x, y: Yv(v), width: bw, height: Math.max(Y0 - Yv(v), 3), rx: 5, fill: v > tk ? "var(--terracotta)" : "var(--sage)", opacity: isT ? 1 : 0.55 }, svg);
+      const t = el("text", { x: x + bw / 2, y: 86, "text-anchor": "middle" }, svg);
+      t.textContent = isT ? "oggi" : parse(k).toLocaleDateString("it-IT", { weekday: "narrow" }).toUpperCase();
+      if (isT) t.setAttribute("style", "fill: var(--charcoal); font-weight: 600");
+    });
+    el("line", { x1: 0, x2: 238, y1: Yv(target), y2: Yv(target), stroke: "var(--charcoal)", "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0.6 }, svg);
+    const lt = el("text", { x: 242, y: Yv(target) - 1, style: "font-size: 8.5px" }, svg); lt.textContent = "obiettivo";
+    const lv = el("text", { x: 242, y: Yv(target) + 9, style: "font-size: 8.5px; fill: var(--charcoal); font-weight: 600" }, svg); lv.textContent = fmt(target);
+
+    // trend vs the week before, and the year at this pace
+    const now = avgOf(today, 7), before = avgOf(addDays(today, -7), 7), tr = $("wTrend"), yr = $("wYear");
+    tr.textContent = ""; yr.textContent = "";
+    if (now && before) {
+      const d = Math.round((now.avg - before.avg) / before.avg * 100), sp = document.createElement("b");
+      sp.className = d <= 0 ? "down" : "up"; sp.textContent = (d <= 0 ? "▼ " : "▲ ") + Math.abs(d) + "%";
+      tr.append(sp, d <= 0 ? " rispetto alla settimana prima. Media " : " rispetto alla settimana prima: si torna su. Media ", b(fmt(now.avg)), ".");
+    } else if (now) tr.append("Media degli ultimi giorni: ", b(fmt(now.avg)), ". Tra una settimana vedrai il confronto.");
+    else tr.append("Registra qualche giorno e qui vedrai se stai scendendo.");
+    const pace = now ? now.avg : m;
+    if (pace != null) {
+      const daysYear = Math.round(pace * 365 / 1440), fromBase = Math.round(BASE * 365 / 1440) - daysYear;
+      yr.textContent = "A questo ritmo, in un anno: " + daysYear + " giorni interi sullo schermo" + (fromBase > 0 ? ", " + fromBase + " restituiti alla tua vita." : ".");
+    }
+  }
+
   // ---------- storage ----------
   function setStatus(t) { $("status").textContent = t; }
-  function renderAll() { renderChain(false); renderProgress(); }
+  function renderAll() { renderChain(false); renderProgress(); renderWidget(); }
   function useLocal(msg) {
     try { entries = JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {}; } catch (e) { entries = {}; }
     saveFn = async (k, data) => {
@@ -927,6 +1117,7 @@ footer p { margin: 0; max-width: 60ch; }
     window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
   }
 
+  widgetReady = true;
   init();
 })();
 </script>
