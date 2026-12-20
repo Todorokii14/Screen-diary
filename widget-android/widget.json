@@ -1,6 +1,6 @@
 {"harness": "2.0", "platform": "android", "name": "Schermo oggi",
- "prompt": "Voglio che crei un widget con visuali migliori e che mi inciti a diminuire l'uso del telefono (riferimento: widget Tempo di uso con il tempo di oggi e un anello per app). Widget per la schermata Home del mio Samsung.",
- "look": {"level": 3, "style": "Week under goal", "move": "bars", "idea": "Quanto schermo oggi, e sono sotto l'obiettivo", "hero": "Il tempo di oggi, 2 h 05, con quanto manca o avanza rispetto all'obiettivo", "archetype": "chart", "palette": "rosso scuro, inchiostro bianco, oggi e il verdetto nel giallo", "type": "default, tempo 34 Bold, parole 15"},
+ "prompt": "Voglio che crei un widget con visuali migliori e che mi inciti a diminuire l'uso del telefono (riferimento: widget Tempo di uso con il tempo di oggi e un anello per app). Widget per la schermata Home del mio Samsung. Change: Il widget è orribile... il design per lo meno. Vorrei desse più dettagli anche per le app utilizzate. Proviamo stile glass iphone",
+ "look": {"level": 3, "style": "Glass app split", "manner": true, "idea": "Quanto schermo oggi, quale app, sotto o oltre il limite", "hero": "Il tempo di oggi, 2 h 05, su una lastra di vetro, con una barra divisa per app", "archetype": "chart", "palette": "vetro smerigliato bianco su sfumatura indaco, viola e magenta, inchiostro bianco", "type": "default, tempo 48-56 Bold, nomi 15 SemiBold, dettagli 13"},
  "hosts": [], "connector": null,
- "input": {"action": "log", "hint": "Tempo di oggi, es. 2h05", "sample": "2h05"},
+ "input": {"action": "log", "hint": "Es. Instagram 45, TikTok 30", "sample": "Instagram 45, TikTok 30, WhatsApp 50"},
  "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}]}

@@ -23,3 +23,4 @@ desktop.ini
 widget-android/*
 !widget-android/widget.js
 !widget-android/widget.json
+widget-glass/
