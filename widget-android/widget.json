@@ -1,0 +1,6 @@
+{"harness": "2.0", "platform": "android", "name": "Schermo oggi",
+ "prompt": "Voglio che crei un widget con visuali migliori e che mi inciti a diminuire l'uso del telefono (riferimento: widget Tempo di uso con il tempo di oggi e un anello per app). Widget per la schermata Home del mio Samsung.",
+ "look": {"level": 3, "style": "Week under goal", "move": "bars", "idea": "Quanto schermo oggi, e sono sotto l'obiettivo", "hero": "Il tempo di oggi, 2 h 05, con quanto manca o avanza rispetto all'obiettivo", "archetype": "chart", "palette": "rosso scuro, inchiostro bianco, oggi e il verdetto nel giallo", "type": "default, tempo 34 Bold, parole 15"},
+ "hosts": [], "connector": null,
+ "input": {"action": "log", "hint": "Tempo di oggi, es. 2h05", "sample": "2h05"},
+ "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}]}

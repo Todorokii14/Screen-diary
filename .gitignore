@@ -18,3 +18,8 @@ diario-backup/
 # 4. File di sistema di Windows
 Thumbs.db
 desktop.ini
+
+# 5. File generati dal controllo del widget Android
+widget-android/*
+!widget-android/widget.js
+!widget-android/widget.json
